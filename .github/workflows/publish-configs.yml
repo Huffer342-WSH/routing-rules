@@ -1,0 +1,80 @@
+name: Build and publish configs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check generated files
+        run: uv run --no-project scripts/build_configs.py --check
+      - name: Test shared configuration and subscription filling
+        run: uv run --no-project scripts/tests/test_build_configs.py
+      - name: Test pre-commit hook
+        run: uv run --no-project scripts/tests/test_pre_commit.py
+      - name: Test JS runtime
+        run: node scripts/tests/test_override.mjs --config-output check-js.json
+      - name: Download mihomo
+        run: bash scripts/download_mihomo.sh
+      - name: Validate YAML and JS output with mihomo
+        run: |
+          ./mihomo -t -d check-data -f mihomo-provider-template.yaml
+          ./mihomo -t -d check-data -f check-js.json
+      - name: Generate publish artifacts
+        run: uv run --no-project scripts/build_configs.py --output-dir publish-configs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: configs
+          path: publish-configs/
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-configs
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: configs
+          path: publish-configs
+      - name: Publish to configs branch
+        working-directory: publish-configs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -b configs
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPOSITORY}.git"
+          # Keep branch history; update only when generated content changes.
+          if [ -n "$(git ls-remote --heads origin configs)" ]; then
+            git fetch --depth=1 origin configs
+            git reset --mixed FETCH_HEAD
+          fi
+          git add --all
+          if git diff --cached --quiet; then
+            echo 'Generated configs are unchanged.'
+            exit 0
+          fi
+          git commit -m 'Publish generated configs'
+          git push origin HEAD:configs

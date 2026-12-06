@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["ruamel.yaml>=0.18,<0.19"]
+# dependencies = ["ruamel.yaml==0.18.16"]
 # ///
 """Read local subscription metadata and fill the Mihomo provider template."""
 
@@ -18,6 +18,8 @@ from urllib.parse import urlsplit
 from ruamel.yaml import YAML
 from ruamel.yaml.comments import CommentedMap
 from ruamel.yaml.error import YAMLError
+
+from build_configs import provider_config, TEMPLATES
 
 DEFAULT_TEMPLATE = Path(__file__).resolve().parents[1] / "mihomo-provider-template.yaml"
 LABELS = {"monthly": "按月", "quota": "定量"}
@@ -200,7 +202,7 @@ def fill_template(template, selected):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="读取本地订阅元数据，填充 Mihomo YAML 模板；不下载订阅。")
     parser.add_argument("--profile", type=Path, help="手动指定订阅元数据；默认从运行中的 Sparkle.exe 目录定位 data/profile.yaml")
-    parser.add_argument("--template", type=Path, default=DEFAULT_TEMPLATE)
+    parser.add_argument("--template", type=Path, help="使用指定的完整 YAML；默认直接从 templates/ 基础模板构建")
     parser.add_argument("--list", action="store_true", help="列出名称、ID 和自动识别的计费类型，不显示订阅链接")
     parser.add_argument("--monthly", action="append", default=[], metavar="名称或ID", help="按月订阅，可重复")
     parser.add_argument("--quota", action="append", default=[], metavar="名称或ID", help="定量订阅，可重复")
@@ -219,10 +221,15 @@ def main(argv=None):
                 identity, name = identify(item)
                 print(f"{identity}\t{name}\t{LABELS[inferred_type(item)]}")
             return 0
-        if args.output and args.output.resolve() in (args.profile.resolve(), args.template.resolve()):
+        protected = [args.profile.resolve(), DEFAULT_TEMPLATE.resolve()]
+        protected.extend(path.resolve() for path in TEMPLATES.glob("*") if path.is_file())
+        if args.template:
+            protected.append(args.template.resolve())
+        if args.output and args.output.resolve() in protected:
             raise ValueError("输出路径不能覆盖源 profile 或模板")
         selected = assignments(items, args.monthly, args.quota, args.skip, args.default_type)
-        document = fill_template(read_yaml(args.template), selected)
+        template = read_yaml(args.template) if args.template else provider_config()
+        document = fill_template(template, selected)
         buffer = io.StringIO()
         yaml_parser().dump(document, buffer)
         if args.output:

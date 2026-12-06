@@ -1,6 +1,8 @@
 # Mihomo 原生订阅分类模板
 
-配套文件：[`mihomo-provider-template.yaml`](../mihomo-provider-template.yaml)。运行时只需要 YAML，不需要覆写脚本或 Sub-Store。
+配套文件：[`mihomo-provider-template.yaml`](../mihomo-provider-template.yaml)。运行时只需要 YAML。
+
+此文件现在由 [`templates/common.yaml`](../templates/common.yaml) 和 [`templates/provider.yaml`](../templates/provider.yaml) 生成。维护项目配置时修改模板后运行 `uv run --no-project scripts/build_configs.py`；个人使用时仍可下载生成文件填写订阅。共用配置、域名分流及 `configs` 分支发布见[配置生成与发布](./配置生成与发布.md)。
 
 ## 从 Sparkle 本地订阅列表生成
 
@@ -19,7 +21,7 @@ uv run --no-project scripts/generate_provider_config.py
 
 未传 `--profile` 时，在 Windows 上查询正在运行的 `Sparkle.exe`，从可执行文件所在目录定位 `data/profile.yaml`。同一路径的多个进程自动去重；没有找到文件、无法读取进程路径或存在多个候选时，提示用 `--profile` 指定，不会猜选配置。此方式适用于便携版目录布局，安装版或自定义数据目录请手动指定。
 
-手动指定优先且不会查询进程，例如 `uv run --no-project scripts/generate_provider_config.py --profile "D:\Sparkle\data\profile.yaml" --list`。默认模板为仓库根目录的配套 YAML，可用 `--template "其他模板路径"` 更换；自动定位和默认模板均不依赖命令运行目录。
+手动指定优先且不会查询进程，例如 `uv run --no-project scripts/generate_provider_config.py --profile "D:\Sparkle\data\profile.yaml" --list`。默认直接组合 `templates/common.yaml` 和 `templates/provider.yaml`，不读取根目录生成的 YAML；可用 `--template "其他模板路径"` 改为使用指定的完整 YAML。自动定位和基础模板定位均不依赖命令运行目录。
 
 - 只选择 `type: remote` 且 URL 非本地地址的条目；跳过本地配置、localhost、`.localhost`／`.local`／`.lan`，以及回环、私有、链路本地等非公网 IP（含 IPv6）。普通域名不做 DNS 查询，因此不会检查其最终解析 IP。
 - 支持 Sparkle 的 `items` 列表、兼容软件的 `profiles` 列表，或顶层列表；条目需要 `type`、`name`、`url`，可用 `id`／`uid` 选择。不是任意客户端格式的通用转换器。
@@ -35,7 +37,7 @@ uv run --no-project scripts/generate_provider_config.py
 | 参数                                | 用途                                                |
 | ----------------------------------- | --------------------------------------------------- |
 | `--profile "路径"`                  | 手动指定订阅元数据，优先于进程自动定位              |
-| `--template "路径"`                 | 指定模板，默认使用仓库根目录的模板                  |
+| `--template "路径"`                 | 使用指定的完整 YAML，默认直接从基础模板构建          |
 | `--monthly "名称或ID"`              | 将指定订阅归为按月，可重复                          |
 | `--quota "名称或ID"`                | 将指定订阅归为定量，可重复                          |
 | `--skip "名称或ID"`                 | 排除指定订阅，可重复                                |
@@ -170,4 +172,4 @@ proxy-name:
 
 `proxy-providers` 只导入节点，不会合并远端完整配置里的 `dns`。模板因此在 `dns.proxy-server-nameserver-policy` 中静态保留 CTC、魔戒、山海、泡泡的专用解析，按机场节点域名隔离；机场变更域名或解析器时需要同步维护。2026-10-10 已核对本机原始订阅，CTC 更新了第二个解析器。
 
-专用策略不追加公共 DNS；未匹配的节点使用全局 `proxy-server-nameserver`。多个专用解析器并发容错，普通 `fallback` 不等于这些策略的主备切换。需要自动随订阅更新 DNS 时使用 Sub-Store 生成方案。
+专用策略不追加公共 DNS；未匹配的节点使用全局 `proxy-server-nameserver`。多个专用解析器并发容错，普通 `fallback` 不等于这些策略的主备切换。

@@ -1,46 +1,48 @@
-## 覆写脚本
+# Mihomo 分流配置与规则集
 
-适用于单个订阅，直接处理订阅提供的proxies
+自用的 **Mihomo（Clash Meta）** 配置和规则集。规则组包含： AI、Telegram、微软、战网、Steam、Epic、Matlab等。
 
-<https://raw.githubusercontent.com/Huffer342-WSH/routing-rules/refs/heads/main/override.js>
+## 覆写脚本（单订阅）
 
-## YAML 模板
+适合直接处理单个机场的订阅。
 
-[mihomo-provider-template.yaml](./mihomo-provider-template.yaml)
+远程地址（`configs` 分支）：
 
-填写模板中的 `proxy-providers` 部分，参考 [proxy-providers](https://wiki.metacubex.one/config/proxy-providers/)。
+<https://raw.githubusercontent.com/Huffer342-WSH/routing-rules/refs/heads/configs/override.js>
 
-按地区及按月／定量分类节点，自动补国旗，无需 JS 覆写。
+## YAML 模板（多订阅）
+
+适合多个机场，**不要再叠加 `override.js`**。
+
+模板地址（`configs` 分支）：
+
+<https://raw.githubusercontent.com/Huffer342-WSH/routing-rules/refs/heads/configs/mihomo-provider-template.yaml>
 
 ### 手动填写
 
-1. 下载模板，在文件开头的 `proxy-providers` 中，将示例 `url` 替换为自己的订阅链接。
-2. 修改机场名称及 `override.additional-prefix`：按月订阅使用 `"[按月・机场名] "`，不限时定量订阅使用 `"[定量・机场名] "`，保留末尾空格。分类依据是前缀，机场名应唯一且不能包含 `]`。
-3. 多个机场可复制第二个机场的完整配置块，再修改名称、链接和前缀；保留 `proxy-name: *flag-renames` 以复用国旗规则。第一个机场中的 `&flag-renames` 是共享定义，删除该机场前需将定义移到其他引用之前。
+修改开头的 `proxy-providers`（语法见 [Mihomo 文档](https://wiki.metacubex.one/config/proxy-providers/)）：
 
-### 自动生成
+- 把示例 `url` 换成自己的订阅链接。
+- 按计费方式改 `override.additional-prefix`：`"[按月・机场名] "` 或 `"[定量・机场名] "`（保留末尾空格，分池靠这个前缀识别；机场名需唯一且不要带 `]`）。
+- 加更多机场直接复制第二个块，保留 `proxy-name: *flag-renames` 复用国旗规则；如果要删第一个机场，先把里面的 `&flag-renames` 定义挪到其他引用前面。
 
-最简单的自动生成方式：安装 uv，启动 Windows 便携版 Sparkle，然后在仓库根目录运行：
+### 从 Sparkle 自动生成
+
+Windows 便携版 Sparkle 用户可以直接用脚本导出。装好 `uv`，开着 Sparkle，在仓库根目录跑：
 
 ```powershell
+# 自动定位 Sparkle 订阅并输出完整 YAML 到终端
 uv run --no-project scripts/generate_provider_config.py
+
+# 或者直接写到文件
+uv run --no-project scripts/generate_provider_config.py -o ./config.yaml
 ```
 
-脚本会自动定位 Sparkle 的订阅文件，将填好的 YAML 打印到终端。复制其中从 `proxy-providers:` 开始的 YAML 内容，保存为 `.yaml` 文件后导入客户端即可。
+更多参数、策略组结构、国旗规则和机场专用 DNS 见 [多订阅 YAML 模板说明](./docs/多订阅YAML模板说明.md)。
 
-如需直接保存到文件，运行：
+## 规则集
 
-```powershell
-uv run --no-project scripts/generate_provider_config.py -o  ./config.yaml
-```
-
-生成后将 YAML 作为完整配置导入客户端。更多参数、模板修改和注意事项见[详细使用说明](./docs/mihomo-provider-template.md)。
-
-## 规则:
-
-<https://github.com/Huffer342-WSH/routing-rules/tree/rules>
-
-是在[@MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat/tree/meta)的基础上添加一些我自己的规则得到的。可以在规则配置中的`rule-providers:`中使用，例如：
+发布在 [`rules` 分支](https://github.com/Huffer342-WSH/routing-rules/tree/rules)，基于 [@MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat/tree/meta) 补充了些自用规则并编译为 `.mrs`，可直接放进 `rule-providers`：
 
 ```yaml
 rule-providers:
@@ -63,3 +65,8 @@ rule-providers:
     url: https://raw.githubusercontent.com/Huffer342-WSH/routing-rules/refs/heads/rules/domain/category-ai-chat-!cn.mrs
     interval: 64800
 ```
+
+## 文档
+
+- [多订阅 YAML 模板说明](./docs/多订阅YAML模板说明.md) — 多机场配置、策略组、国旗重命名与脚本参数
+- [配置生成与发布](./docs/配置生成与发布.md) — 模板结构、本地构建、Git Hook 与 GitHub Actions 发布

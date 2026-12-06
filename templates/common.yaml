@@ -1,0 +1,154 @@
+# Shared settings and ordered domain routing.
+# Steam rule providers: docs/配置生成与发布.md
+config:
+  mixed-port: 7890
+  allow-lan: true
+  bind-address: '*'
+  mode: rule
+  log-level: info
+  tcp-concurrent: true
+  geodata-mode: true
+  sniffer:
+    enable: true
+    parse-pure-ip: true
+    force-dns-mapping: true
+    override-destination: false
+    sniff:
+      HTTP:
+        ports:
+        - 80
+        - 443
+      TLS:
+        ports:
+        - 443
+    skip-domain:
+    - +.push.apple.com
+    skip-dst-address:
+    - 91.105.192.0/23
+    - 91.108.4.0/22
+    - 91.108.8.0/21
+    - 91.108.16.0/21
+    - 91.108.56.0/22
+    - 95.161.64.0/20
+    - 149.154.160.0/20
+    - 185.76.151.0/24
+    - 2001:67c:4e8::/48
+    - 2001:b28:f23c::/47
+    - 2001:b28:f23f::/48
+    - 2a0a:f280:203::/48
+  dns:
+    enable: true
+    ipv6: true
+    respect-rules: false
+    enhanced-mode: fake-ip
+    fake-ip-range: 198.18.0.1/16
+    fake-ip-filter-mode: blacklist
+    fake-ip-filter:
+    - '*'
+    - +.lan
+    - +.local
+    - time.*.com
+    - ntp.*.com
+    - +.market.xiaomi.com
+    default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+    proxy-server-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://d.atri.ink/dns-query
+    nameserver-policy:
+      geosite:gfw:
+      - https://cloudflare-dns.com/dns-query#默认代理
+      - https://d.atri.ink/dns-query#默认代理
+    nameserver:
+    - system
+    - 223.5.5.5
+    fallback-lazy-query: true
+    fallback-filter:
+      geoip: true
+      geoip-code: CN
+      ipcidr:
+      - 240.0.0.0/4
+      - 0.0.0.0/32
+      - 127.0.0.1/32
+    fallback:
+    - https://cloudflare-dns.com/dns-query#默认代理
+    - https://d.atri.ink/dns-query
+
+  rule-providers:
+    steam-cn:
+      type: http
+      behavior: domain
+      format: mrs
+      url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam@cn.mrs
+      interval: 64800
+    steam:
+      type: http
+      behavior: domain
+      format: mrs
+      url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.mrs
+      interval: 64800
+    reject:
+      type: http
+      behavior: domain
+      format: mrs
+      url: https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash-Only.Ads.mrs
+      interval: 64800
+    domain-proxy:
+      type: http
+      format: mrs
+      behavior: domain
+      url: https://raw.githubusercontent.com/Huffer342-WSH/routing-rules/refs/heads/rules/domain/proxy.mrs
+      interval: 64800
+    domain-direct:
+      type: http
+      format: mrs
+      behavior: domain
+      url: https://raw.githubusercontent.com/Huffer342-WSH/routing-rules/refs/heads/rules/domain/direct.mrs
+      interval: 64800
+    domain-ai:
+      type: http
+      format: mrs
+      behavior: domain
+      url: https://raw.githubusercontent.com/Huffer342-WSH/routing-rules/refs/heads/rules/domain/category-ai-chat-!cn.mrs
+      interval: 64800
+  find-process-mode: off
+  rules:
+  - DOMAIN-SUFFIX,battle.net,战网
+  - DOMAIN-SUFFIX,blizzard.com,战网
+  - DOMAIN-SUFFIX,alipay.com,DIRECT
+  - DOMAIN-SUFFIX,alipayobjects.com,DIRECT
+  - RULE-SET,steam-cn,DIRECT
+  - RULE-SET,steam,默认代理
+  - DOMAIN,fastly-download.epicgames.com,DIRECT
+  - DOMAIN,download.epicgames.com,DIRECT
+  - DOMAIN,download2.epicgames.com,DIRECT
+  - DOMAIN,download3.epicgames.com,DIRECT
+  - DOMAIN,download4.epicgames.com,DIRECT
+  - DOMAIN,epicgames-download1.akamaized.net,DIRECT
+  - DOMAIN-SUFFIX,epicgames.com,默认代理
+  - DOMAIN,esd.mathworks.com,DIRECT
+  - DOMAIN-SUFFIX,mathworks.com,默认代理
+  - DOMAIN,game.maj-soul.com,默认代理
+  - DOMAIN-KEYWORD,majsoul,DIRECT
+  - DOMAIN-SUFFIX,googleapis.cn,默认代理
+  - DOMAIN-SUFFIX,yuzu-soft.com,节点组-🇯🇵日本
+  - DOMAIN-SUFFIX,dmm.co.jp,节点组-🇯🇵日本
+  - RULE-SET,domain-ai,AI
+  - GEOSITE,telegram,Telegram
+  - GEOSITE,microsoft@cn,微软服务 - CN
+  - GEOSITE,microsoft,微软服务
+  - IP-CIDR,160.79.104.0/21,AI,no-resolve
+  - IP-CIDR6,2607:6bc0::/32,AI,no-resolve
+  - IP-ASN,399358,AI,no-resolve
+  - RULE-SET,reject,REJECT
+  - GEOSITE,private,DIRECT
+  - RULE-SET,domain-proxy,默认代理
+  - RULE-SET,domain-direct,DIRECT
+  - GEOSITE,gfw,默认代理
+  - GEOSITE,geolocation-!cn,默认代理
+  - GEOIP,private,DIRECT,no-resolve
+  - GEOIP,telegram,Telegram
+  - GEOIP,LAN,DIRECT
+  - GEOIP,CN,DIRECT
+  - MATCH,漏网之鱼
