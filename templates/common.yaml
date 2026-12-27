@@ -119,6 +119,7 @@ config:
   - DOMAIN-SUFFIX,alipay.com,DIRECT
   - DOMAIN-SUFFIX,alipayobjects.com,DIRECT
   - RULE-SET,steam-cn,DIRECT
+  - DOMAIN-SUFFIX,steamserver.net,DIRECT  # 让 Steam 通过本地出口向 CM 请求下载源
   - RULE-SET,steam,默认代理
   - DOMAIN,fastly-download.epicgames.com,DIRECT
   - DOMAIN,download.epicgames.com,DIRECT

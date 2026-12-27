@@ -191,6 +191,7 @@ function main(config) {
         "DOMAIN-SUFFIX,alipay.com,DIRECT",
         "DOMAIN-SUFFIX,alipayobjects.com,DIRECT",
         "RULE-SET,steam-cn,DIRECT",
+        "DOMAIN-SUFFIX,steamserver.net,DIRECT",
         "RULE-SET,steam,默认代理",
         "DOMAIN,fastly-download.epicgames.com,DIRECT",
         "DOMAIN,download.epicgames.com,DIRECT",

@@ -39,12 +39,15 @@ class GeneratedConfigsTest(unittest.TestCase):
         self.assertEqual("off", self.shared["find-process-mode"])
         self.assertFalse(any("PROCESS-" in rule for rule in self.shared["rules"]))
 
-    def test_steam_uses_only_upstream_providers_with_cn_first(self):
+    def test_steam_routes_cn_and_cm_direct_before_steam_proxy(self):
         rules = self.shared["rules"]
-        self.assertLess(rules.index("RULE-SET,steam-cn,DIRECT"), rules.index("RULE-SET,steam,默认代理"))
         self.assertLess(rules.index("RULE-SET,steam,默认代理"), rules.index("RULE-SET,domain-proxy,默认代理"))
         steam_rules = [rule for rule in rules if "steam" in rule.lower()]
-        self.assertEqual(["RULE-SET,steam-cn,DIRECT", "RULE-SET,steam,默认代理"], steam_rules)
+        self.assertEqual([
+            "RULE-SET,steam-cn,DIRECT",
+            "DOMAIN-SUFFIX,steamserver.net,DIRECT",
+            "RULE-SET,steam,默认代理",
+        ], steam_rules)
         for name, filename in (("steam-cn", "steam@cn.mrs"), ("steam", "steam.mrs")):
             provider = self.shared["rule-providers"][name]
             self.assertEqual("http", provider["type"])
