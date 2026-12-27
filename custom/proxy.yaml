@@ -24,6 +24,7 @@ payload:
   - DOMAIN,app.diagrams.net
   - DOMAIN,media.inkscape.org
   - DOMAIN,inkscape.org
+  - DOMAIN,p.sda1.dev
   - DOMAIN-SUFFIX,codeium.com
   - DOMAIN-SUFFIX,ctc.run
   - DOMAIN-SUFFIX,dimensions.ai
